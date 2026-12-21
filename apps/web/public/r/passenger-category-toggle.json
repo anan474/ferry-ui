@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "passenger-category-toggle",
+  "title": "Passenger Category Toggle",
+  "description": "Compact ToggleGroup for Adult, Child, Infant, FOC, and Senior passenger categories.",
+  "registryDependencies": [
+    "toggle-group"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ferry/passenger/passenger-category-toggle.tsx",
+      "content": "\"use client\"\n\nimport type { PassengerCategory } from \"@ferry-ui/core/schemas\"\nimport { cn } from \"cn\"\n\nimport {\n  ToggleGroup,\n  ToggleGroupItem,\n} from \"@workspace/ui/components/toggle-group\"\n\nexport interface PassengerCategoryToggleProps {\n  value: PassengerCategory\n  onValueChange: (value: PassengerCategory) => void\n  includeFoc?: boolean\n  includeSenior?: boolean\n  ariaLabel?: string\n  className?: string\n}\n\nexport function PassengerCategoryToggle({\n  value,\n  onValueChange,\n  includeFoc = true,\n  includeSenior = false,\n  ariaLabel = \"Passenger category\",\n  className,\n}: PassengerCategoryToggleProps) {\n  const options: Array<{ value: PassengerCategory; label: string }> = [\n    { value: \"adult\", label: \"Adult\" },\n    { value: \"child\", label: \"Child\" },\n    { value: \"infant\", label: \"Infant\" },\n    ...(includeFoc ? [{ value: \"foc\" as const, label: \"FOC\" }] : []),\n    ...(includeSenior ? [{ value: \"senior\" as const, label: \"Senior\" }] : []),\n  ]\n\n  return (\n    <ToggleGroup\n      data-slot=\"passenger-category-toggle\"\n      aria-label={ariaLabel}\n      variant=\"outline\"\n      size=\"sm\"\n      value={[value]}\n      onValueChange={(next) => {\n        const selected = next[0] as PassengerCategory | undefined\n        if (selected) onValueChange(selected)\n      }}\n      className={cn(\"flex-wrap\", className)}\n    >\n      {options.map((option) => (\n        <ToggleGroupItem key={option.value} value={option.value}>\n          {option.label}\n        </ToggleGroupItem>\n      ))}\n    </ToggleGroup>\n  )\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

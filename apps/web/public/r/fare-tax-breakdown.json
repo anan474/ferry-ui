@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fare-tax-breakdown",
+  "title": "Fare & Seaport Tax Breakdown",
+  "description": "Itemized maritime fare card supporting base fare, seaport taxes, passenger insurance, and TWA/ATWA return tax escrow.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "badge",
+    "card",
+    "separator"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ferry/ticketing/fare-tax-breakdown.tsx",
+      "content": "import type { FareBreakdown, FerryDensity } from \"@ferry-ui/core/schemas\"\nimport { formatMoney } from \"@ferry-ui/core/utils\"\nimport { cn } from \"cn\"\nimport { ReceiptTextIcon } from \"lucide-react\"\n\nimport { Badge } from \"@workspace/ui/components/badge\"\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@workspace/ui/components/card\"\nimport { Separator } from \"@workspace/ui/components/separator\"\n\nconst TICKET_TYPE_LABELS: Record<FareBreakdown[\"ticketType\"], string> = {\n  one_way: \"One Way\",\n  two_way_standard: \"Two Way (TWA)\",\n  two_way_all_in: \"All-In Two Way (ATWA)\",\n}\n\nexport interface FareTaxBreakdownProps {\n  breakdown: FareBreakdown\n  title?: string\n  subtitle?: string\n  locale?: string\n  density?: FerryDensity\n  className?: string\n}\n\nexport function FareTaxBreakdown({\n  breakdown,\n  title = \"Fare & seaport tax breakdown\",\n  subtitle = \"Itemized maritime fare, port levies, and regulatory fees\",\n  locale = \"en-SG\",\n  density = \"default\",\n  className,\n}: FareTaxBreakdownProps) {\n  return (\n    <Card\n      size={density === \"compact\" ? \"sm\" : \"default\"}\n      data-slot=\"fare-tax-breakdown\"\n      data-density={density}\n      className={cn(className)}\n    >\n      <CardHeader>\n        <CardTitle className=\"flex items-center gap-2\">\n          <ReceiptTextIcon className=\"size-4 text-muted-foreground\" />\n          <span>{title}</span>\n        </CardTitle>\n        <CardDescription>{subtitle}</CardDescription>\n        <CardAction>\n          <Badge variant=\"secondary\">\n            {TICKET_TYPE_LABELS[breakdown.ticketType]}\n          </Badge>\n        </CardAction>\n      </CardHeader>\n\n      <CardContent className=\"flex flex-col gap-2.5\">\n        {breakdown.items.map((item) => (\n          <div\n            key={item.id}\n            className=\"flex items-start justify-between gap-3 text-sm\"\n          >\n            <div className=\"flex min-w-0 flex-col gap-0.5\">\n              <span className=\"truncate font-medium\">\n                {item.label}\n                {item.quantity && item.quantity > 1\n                  ? ` × ${item.quantity}`\n                  : \"\"}\n              </span>\n              {item.note ? (\n                <span className=\"text-xs text-muted-foreground\">\n                  {item.note}\n                </span>\n              ) : null}\n            </div>\n            <span className=\"shrink-0 font-mono tabular-nums\">\n              {formatMoney(item.amount, locale)}\n            </span>\n          </div>\n        ))}\n      </CardContent>\n\n      <Separator />\n\n      <CardFooter className=\"flex-col items-stretch gap-2\">\n        <div className=\"flex items-baseline justify-between gap-3\">\n          <span className=\"font-medium\">Total payable</span>\n          <span className=\"font-mono text-lg font-semibold tabular-nums\">\n            {formatMoney(breakdown.total, locale)}\n          </span>\n        </div>\n\n        {breakdown.collectedAtCounter?.length ? (\n          <div className=\"flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2 text-xs text-muted-foreground\">\n            <span>Collected at return counter</span>\n            <span className=\"font-mono font-medium text-foreground tabular-nums\">\n              {breakdown.collectedAtCounter\n                .map((money) => formatMoney(money, locale))\n                .join(\" + \")}\n            </span>\n          </div>\n        ) : null}\n      </CardFooter>\n    </Card>\n  )\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

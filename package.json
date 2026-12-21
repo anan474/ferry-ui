@@ -7,7 +7,10 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "format": "turbo format",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "registry:validate": "pnpm dlx shadcn@latest registry validate",
+    "registry:build": "pnpm dlx shadcn@latest build -o apps/web/public/r"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

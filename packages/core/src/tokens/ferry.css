@@ -1,0 +1,166 @@
+/* Maritime semantic design tokens (framework-agnostic: React, Vue, Svelte) */
+
+:root {
+  /* Voyage lifecycle statuses */
+  --status-scheduled: oklch(0.55 0.14 250);
+  --status-scheduled-foreground: oklch(0.99 0 0);
+  --status-scheduled-subtle: oklch(0.95 0.03 250);
+  --status-scheduled-subtle-foreground: oklch(0.36 0.12 250);
+
+  --status-boarding: oklch(0.53 0.16 150);
+  --status-boarding-foreground: oklch(0.99 0 0);
+  --status-boarding-subtle: oklch(0.95 0.04 150);
+  --status-boarding-subtle-foreground: oklch(0.33 0.13 150);
+
+  --status-final-call: oklch(0.62 0.18 55);
+  --status-final-call-foreground: oklch(0.15 0.02 55);
+  --status-final-call-subtle: oklch(0.95 0.05 65);
+  --status-final-call-subtle-foreground: oklch(0.38 0.14 55);
+
+  --status-delayed: oklch(0.58 0.19 40);
+  --status-delayed-foreground: oklch(0.99 0 0);
+  --status-delayed-subtle: oklch(0.95 0.05 45);
+  --status-delayed-subtle-foreground: oklch(0.4 0.15 40);
+
+  --status-departed: oklch(0.52 0.02 260);
+  --status-departed-foreground: oklch(0.98 0 0);
+  --status-departed-subtle: oklch(0.94 0.01 260);
+  --status-departed-subtle-foreground: oklch(0.38 0.02 260);
+
+  --status-cancelled: oklch(0.55 0.22 25);
+  --status-cancelled-foreground: oklch(0.99 0 0);
+  --status-cancelled-subtle: oklch(0.95 0.04 25);
+  --status-cancelled-subtle-foreground: oklch(0.42 0.18 25);
+
+  /* Deck seat states */
+  --seat-available: oklch(0.97 0.01 250);
+  --seat-available-border: oklch(0.84 0.03 250);
+  --seat-selected: oklch(0.49 0.24 264);
+  --seat-selected-foreground: oklch(0.99 0 0);
+  --seat-occupied: oklch(0.88 0.01 260);
+  --seat-occupied-foreground: oklch(0.52 0.01 260);
+  --seat-blocked: oklch(0.94 0.04 25);
+  --seat-blocked-foreground: oklch(0.45 0.16 25);
+
+  /* Gate / boarding scan feedback */
+  --scan-valid: oklch(0.52 0.17 150);
+  --scan-valid-foreground: oklch(0.99 0 0);
+  --scan-duplicate: oklch(0.66 0.17 70);
+  --scan-duplicate-foreground: oklch(0.16 0.03 70);
+  --scan-invalid: oklch(0.55 0.22 25);
+  --scan-invalid-foreground: oklch(0.99 0 0);
+
+  /* Density defaults (Online Booking) */
+  --ferry-control-h: 2.5rem;
+  --ferry-card-p: 1rem;
+  --ferry-gap: 0.75rem;
+  --ferry-font-size: 0.875rem;
+}
+
+.dark {
+  --status-scheduled-subtle: oklch(0.24 0.06 250);
+  --status-scheduled-subtle-foreground: oklch(0.84 0.09 250);
+
+  --status-boarding-subtle: oklch(0.24 0.07 150);
+  --status-boarding-subtle-foreground: oklch(0.84 0.12 150);
+
+  --status-final-call-subtle: oklch(0.28 0.08 60);
+  --status-final-call-subtle-foreground: oklch(0.88 0.13 70);
+
+  --status-delayed-subtle: oklch(0.27 0.08 40);
+  --status-delayed-subtle-foreground: oklch(0.86 0.13 45);
+
+  --status-departed-subtle: oklch(0.26 0.01 260);
+  --status-departed-subtle-foreground: oklch(0.78 0.01 260);
+
+  --status-cancelled-subtle: oklch(0.27 0.09 25);
+  --status-cancelled-subtle-foreground: oklch(0.86 0.14 25);
+
+  --seat-available: oklch(0.24 0.02 250);
+  --seat-available-border: oklch(0.38 0.03 250);
+  --seat-occupied: oklch(0.28 0.01 260);
+  --seat-occupied-foreground: oklch(0.62 0.01 260);
+  --seat-blocked: oklch(0.28 0.08 25);
+  --seat-blocked-foreground: oklch(0.84 0.12 25);
+}
+
+/* Outdoor / terminal high-contrast glare mode */
+[data-contrast="high"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.08 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.08 0 0);
+  --muted: oklch(0.94 0 0);
+  --muted-foreground: oklch(0.24 0 0);
+  --border: oklch(0.22 0 0);
+  --input: oklch(0.22 0 0);
+  --primary: oklch(0.32 0.22 264);
+  --primary-foreground: oklch(1 0 0);
+  --status-boarding: oklch(0.36 0.17 150);
+  --status-boarding-subtle: oklch(0.92 0.08 150);
+  --status-boarding-subtle-foreground: oklch(0.18 0.12 150);
+  --status-final-call: oklch(0.5 0.19 55);
+  --status-final-call-subtle: oklch(0.93 0.1 75);
+  --status-final-call-subtle-foreground: oklch(0.18 0.1 55);
+  --status-cancelled: oklch(0.42 0.22 25);
+  --status-cancelled-subtle: oklch(0.93 0.07 25);
+  --status-cancelled-subtle-foreground: oklch(0.22 0.18 25);
+}
+
+/* Density modes: POS compact vs Booking default vs Kiosk touch */
+[data-density="compact"] {
+  --ferry-control-h: 2rem;
+  --ferry-card-p: 0.75rem;
+  --ferry-gap: 0.5rem;
+  --ferry-font-size: 0.8125rem;
+}
+
+[data-density="default"] {
+  --ferry-control-h: 2.5rem;
+  --ferry-card-p: 1rem;
+  --ferry-gap: 0.75rem;
+  --ferry-font-size: 0.875rem;
+}
+
+[data-density="touch"] {
+  --ferry-control-h: 3.25rem;
+  --ferry-card-p: 1.25rem;
+  --ferry-gap: 1rem;
+  --ferry-font-size: 1rem;
+}
+
+/* 80mm thermal boarding pass container & print isolation */
+.ferry-ticket-80mm {
+  width: 80mm;
+  max-width: 100%;
+  background: #ffffff;
+  color: #000000;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .ferry-ticket-80mm,
+  .ferry-ticket-80mm * {
+    visibility: visible;
+  }
+
+  .ferry-ticket-80mm {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 80mm !important;
+    margin: 0 !important;
+    padding: 3mm !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+}

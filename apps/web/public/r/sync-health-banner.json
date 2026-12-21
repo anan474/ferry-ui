@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sync-health-banner",
+  "title": "Overbooking & Turnstile Sync Health Banner",
+  "description": "High-visibility overbooking capacity barrier and unsynced terminal boarding-pass alert with Resend All action.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "alert",
+    "badge",
+    "button"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ferry/terminal/sync-health-banner.tsx",
+      "content": "\"use client\"\n\nimport { cn } from \"cn\"\nimport { AlertOctagonIcon, RefreshCwIcon, TriangleAlertIcon } from \"lucide-react\"\n\nimport {\n  Alert,\n  AlertAction,\n  AlertDescription,\n  AlertTitle,\n} from \"@workspace/ui/components/alert\"\nimport { Badge } from \"@workspace/ui/components/badge\"\nimport { Button } from \"@workspace/ui/components/button\"\n\nexport interface SyncHealthBannerProps {\n  /** Positive integer when total registered exceeds vessel seat capacity */\n  overbookedExcess?: number\n  seatCapacity?: number\n  totalRegistered?: number\n  /** Count of passengers whose boarding pass has not yet synced to the terminal turnstile */\n  unsyncedCount?: number\n  onResendAll?: () => void\n  resending?: boolean\n  className?: string\n}\n\nexport function SyncHealthBanner({\n  overbookedExcess = 0,\n  seatCapacity,\n  totalRegistered,\n  unsyncedCount = 0,\n  onResendAll,\n  resending = false,\n  className,\n}: SyncHealthBannerProps) {\n  if (overbookedExcess <= 0 && unsyncedCount <= 0) {\n    return null\n  }\n\n  return (\n    <div\n      data-slot=\"sync-health-banner\"\n      className={cn(\"flex flex-col gap-2\", className)}\n    >\n      {overbookedExcess > 0 ? (\n        <Alert variant=\"destructive\" role=\"alert\">\n          <AlertOctagonIcon />\n          <AlertTitle>\n            Overbooking warning (+{overbookedExcess} over capacity)\n          </AlertTitle>\n          <AlertDescription>\n            {seatCapacity !== undefined && totalRegistered !== undefined\n              ? `Vessel capacity is ${seatCapacity}, currently registered ${totalRegistered}. Halt ticket sales immediately.`\n              : \"Vessel seat capacity has been exceeded. Halt ticket sales immediately.\"}\n          </AlertDescription>\n        </Alert>\n      ) : null}\n\n      {unsyncedCount > 0 ? (\n        <Alert>\n          <TriangleAlertIcon />\n          <AlertTitle className=\"flex items-center gap-2\">\n            <span>Turnstile sync pending</span>\n            <Badge variant=\"destructive\" className=\"font-mono text-[11px]\">\n              {unsyncedCount}\n            </Badge>\n          </AlertTitle>\n          <AlertDescription>\n            {unsyncedCount} passenger boarding pass\n            {unsyncedCount === 1 ? \" has\" : \"es have\"} not synced to the\n            terminal gate. Resend before boarding begins.\n          </AlertDescription>\n          {onResendAll ? (\n            <AlertAction>\n              <Button\n                type=\"button\"\n                size=\"xs\"\n                variant=\"destructive\"\n                disabled={resending}\n                onClick={onResendAll}\n              >\n                <RefreshCwIcon\n                  data-icon=\"inline-start\"\n                  className={cn(resending && \"animate-spin\")}\n                />\n                Resend all\n              </Button>\n            </AlertAction>\n          ) : null}\n        </Alert>\n      ) : null}\n    </div>\n  )\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

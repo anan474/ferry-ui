@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "voyage-status-badge",
+  "title": "Voyage Status Badge",
+  "description": "Semantic maritime status pill for scheduled, boarding, final call, delayed, departed, and cancelled sailings.",
+  "registryDependencies": [
+    "badge"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ferry/schedule/voyage-status-badge.tsx",
+      "content": "import * as React from \"react\"\nimport type { VoyageStatus } from \"@ferry-ui/core/schemas\"\nimport { cn } from \"cn\"\n\nimport { Badge } from \"@workspace/ui/components/badge\"\n\nconst DEFAULT_STATUS_LABELS: Record<VoyageStatus, string> = {\n  scheduled: \"Scheduled\",\n  boarding: \"Boarding\",\n  final_call: \"Final Call\",\n  delayed: \"Delayed\",\n  departed: \"Departed\",\n  cancelled: \"Cancelled\",\n}\n\nconst STATUS_TOKEN_STYLES: Record<\n  VoyageStatus,\n  { solid: string; subtle: string }\n> = {\n  scheduled: {\n    solid:\n      \"bg-(--status-scheduled) text-(--status-scheduled-foreground)\",\n    subtle:\n      \"bg-(--status-scheduled-subtle) text-(--status-scheduled-subtle-foreground)\",\n  },\n  boarding: {\n    solid:\n      \"bg-(--status-boarding) text-(--status-boarding-foreground)\",\n    subtle:\n      \"bg-(--status-boarding-subtle) text-(--status-boarding-subtle-foreground)\",\n  },\n  final_call: {\n    solid:\n      \"bg-(--status-final-call) text-(--status-final-call-foreground)\",\n    subtle:\n      \"bg-(--status-final-call-subtle) text-(--status-final-call-subtle-foreground)\",\n  },\n  delayed: {\n    solid:\n      \"bg-(--status-delayed) text-(--status-delayed-foreground)\",\n    subtle:\n      \"bg-(--status-delayed-subtle) text-(--status-delayed-subtle-foreground)\",\n  },\n  departed: {\n    solid:\n      \"bg-(--status-departed) text-(--status-departed-foreground)\",\n    subtle:\n      \"bg-(--status-departed-subtle) text-(--status-departed-subtle-foreground)\",\n  },\n  cancelled: {\n    solid:\n      \"bg-(--status-cancelled) text-(--status-cancelled-foreground)\",\n    subtle:\n      \"bg-(--status-cancelled-subtle) text-(--status-cancelled-subtle-foreground)\",\n  },\n}\n\nexport interface VoyageStatusBadgeProps\n  extends Omit<React.ComponentProps<typeof Badge>, \"variant\"> {\n  status: VoyageStatus\n  delayMinutes?: number\n  emphasis?: \"subtle\" | \"solid\"\n  labels?: Partial<Record<VoyageStatus, string>>\n}\n\nexport function VoyageStatusBadge({\n  status,\n  delayMinutes,\n  emphasis = \"subtle\",\n  labels,\n  className,\n  ...props\n}: VoyageStatusBadgeProps) {\n  const baseLabel = labels?.[status] ?? DEFAULT_STATUS_LABELS[status]\n  const displayLabel =\n    status === \"delayed\" && delayMinutes\n      ? `${baseLabel} +${delayMinutes}m`\n      : baseLabel\n\n  return (\n    <Badge\n      data-slot=\"voyage-status-badge\"\n      data-status={status}\n      variant=\"ghost\"\n      className={cn(\n        \"font-medium\",\n        STATUS_TOKEN_STYLES[status][emphasis],\n        className\n      )}\n      {...props}\n    >\n      {displayLabel}\n    </Badge>\n  )\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

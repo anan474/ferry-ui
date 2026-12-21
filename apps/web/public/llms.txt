@@ -1,0 +1,77 @@
+# ferry-ui
+
+> Open-source, agentic-dev-ready passenger ferry UI component library built on shadcn/ui (`--base ui-sdk`), Tailwind CSS v4, and framework-agnostic `@ferry-ui/core` tokens & schemas.
+
+## Target Systems
+- Multi-Terminal Management & Data Center (2D `terminal_id × ferry_operator_id` operations & master data)
+- Counter Ticketing POS (keyboard-first, 1-swipe passport MRZ, two-tier validity, 80mm thermal printing)
+- Ferry Terminal / Autogate (high-contrast outdoor glare mode, scan verdicts, FIDS)
+- Advance Booking & Travel Agent Portal (compact tables, multi-currency fare & tax escrow)
+- Online Reservation (B2C consumer web/mobile)
+
+## Registry Items (`registry.json` — 22 items)
+### Foundation
+- `ferry-tokens`: Semantic maritime CSS variables (`--status-*`, `--seat-*`, `--scan-*`, density modes, high-contrast outdoor mode, `@media print` 80mm thermal isolation)
+- `ferry-core`: TypeScript schemas (`Port`, `Voyage`, `Passenger`, `OccupancyMetrics`, `TravelClearanceState`, `CheckinRecord`, `AdvanceBookingSummary`, `FareBreakdown`, `BoardingPass`, `GateScanResult`, `TenantTerminal`, `TenantOperator`), `parseMrzTD3`, two-tier `checkPassportExpiry` (6m 11d strict / 7m 16d advisory), `formatMoney`, `formatPortTime`
+- `ferry-fixtures`: Realistic UN/LOCODE ports, sailings, occupancy metrics, check-in records, advance bookings, fares, valid/advisory/strict-floor/expired MRZ samples, boarding pass, gate scan scenarios, terminals, operators
+- `ferry-agent-rules`: Installable `FERRY_DESIGN.md` and `COMPONENT_GUIDE.md` rules (`registry:file`)
+
+### Domain Components (`src/components/ferry/`)
+- `port-selector`: `PortSelector` and `RouteSwapBar` built on `@ui-sdk/react/combobox`
+- `voyage-status-badge`: `VoyageStatusBadge` with subtle/solid maritime semantic tokens
+- `voyage-card`: `VoyageCard` with `compact | default | touch` density support
+- `trip-selector-bar`: Operational date + voyage selector with Sync, Reconcile, and past-trip guard
+- `occupancy-barometer`: Vessel occupancy bar with 9-metric POS counter strip
+- `passport-mrz-input`: `PassportMrzInput` + `PassportExpiryAlert` with ICAO TD3 validation and two-tier validity barrier
+- `travel-clearance-panel`: Visa/VoA advisory acknowledgment and exemption override panel
+- `passenger-category-toggle`: Adult / Child / Infant segmented toggle
+- `fare-tax-breakdown`: `FareTaxBreakdown` for multi-currency fares, port taxes, insurance, and return tax escrow
+- `boarding-pass-80mm`: `BoardingPass80mm` monochrome-safe 80mm thermal receipt + print trigger
+- `gate-scan-hud`: `GateScanHud` high-contrast autogate verdict display with supervisory override confirmation (`data-agent-confirm`)
+- `sync-health-banner`: Overbooked / unsynced terminal alert banner with Resend All trigger
+
+### Workflow Blocks (`src/blocks/`)
+- `checkin-desk`: Complete Counter POS check-in surface
+- `passenger-intake-panel`: Two-panel passenger intake with live Passport Profile & Travel Clearance
+- `booking-workspace`: Full-viewport Advance Booking reservation workspace
+- `print-manifest-dialog`: Scoped IMO FAL Form 2 manifest print modal
+- `resource-data-table`: TanStack Table v8 master-data block (client & server-side) with row actions and Dialog/Sheet CRUD shell
+
+### Layouts (`src/layouts/`)
+- `terminal-app-shell`: Multi-terminal & multi-operator shell with collapsible sidebar, 2D Context Switcher, dirty-draft confirm Dialog, and Light/Dark/Glare toggle
+
+## Install via shadcn CLI
+```bash
+pnpm dlx shadcn@latest add anan474/ferry-ui/ferry-tokens
+pnpm dlx shadcn@latest add anan474/ferry-ui/ferry-core
+pnpm dlx shadcn@latest add anan474/ferry-ui/terminal-app-shell
+pnpm dlx shadcn@latest add anan474/ferry-ui/resource-data-table
+pnpm dlx shadcn@latest add anan474/ferry-ui/checkin-desk
+pnpm dlx shadcn@latest add anan474/ferry-ui/passenger-intake-panel
+pnpm dlx shadcn@latest add anan474/ferry-ui/ferry-agent-rules
+```
+
+## Static Registry JSON Endpoints (`/r/{name}.json`)
+- `/r/registry.json`
+- `/r/ferry-tokens.json`
+- `/r/ferry-core.json`
+- `/r/ferry-fixtures.json`
+- `/r/ferry-agent-rules.json`
+- `/r/port-selector.json`
+- `/r/voyage-status-badge.json`
+- `/r/voyage-card.json`
+- `/r/trip-selector-bar.json`
+- `/r/occupancy-barometer.json`
+- `/r/passport-mrz-input.json`
+- `/r/travel-clearance-panel.json`
+- `/r/passenger-category-toggle.json`
+- `/r/fare-tax-breakdown.json`
+- `/r/boarding-pass-80mm.json`
+- `/r/gate-scan-hud.json`
+- `/r/sync-health-banner.json`
+- `/r/checkin-desk.json`
+- `/r/passenger-intake-panel.json`
+- `/r/booking-workspace.json`
+- `/r/print-manifest-dialog.json`
+- `/r/resource-data-table.json`
+- `/r/terminal-app-shell.json`
