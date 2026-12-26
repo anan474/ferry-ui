@@ -28,6 +28,8 @@ scripts/postbuild-registry.mjs  ──> rewrites & validates apps/web/public/r/*
 - [apps](./apps/README.md): Runnable web showcase application (`apps/web`).
 - [packages](./packages/README.md): Shared `@ferry-ui/core` (framework-agnostic domain schemas/utils/fixtures/tokens) and `@workspace/ui` (`ui-sdk` primitives, ferry domain components, composite blocks, and layouts).
 - [scripts](./scripts/README.md): Registry post-build import rewriter and validation guard (`postbuild-registry.mjs`).
+- [ROADMAP.md](./ROADMAP.md): Shipped milestones, 35-item registry status, and open follow-ups.
+- [docs/designs/](./docs/designs/README.md): Approved EGM design specifications.
 
 ## Global Invariants
 
