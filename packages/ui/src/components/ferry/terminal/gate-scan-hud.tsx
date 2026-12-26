@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import type { GateScanResult, GateScanVerdict } from "@ferry-ui/core/schemas"
 import { cn } from "cn"
 import {
@@ -38,17 +39,29 @@ function VerdictIcon({ verdict }: { verdict: GateScanVerdict }) {
 
 export interface GateScanHudProps {
   result: GateScanResult
+  queueCounts?: { pending: number; cleared: number; held: number }
+  overrideReasonRequired?: boolean
   onSupervisorOverride?: (result: GateScanResult) => void
+  onSupervisorOverrideWithReason?: (
+    result: GateScanResult,
+    reason: string
+  ) => void
   onNextScan?: () => void
   className?: string
 }
 
 export function GateScanHud({
   result,
+  queueCounts,
+  overrideReasonRequired = false,
   onSupervisorOverride,
+  onSupervisorOverrideWithReason,
   onNextScan,
   className,
 }: GateScanHudProps) {
+  const [overrideReason, setOverrideReason] = React.useState("")
+  const canSubmitOverride =
+    !overrideReasonRequired || overrideReason.trim().length > 0
   return (
     <Card
       data-slot="gate-scan-hud"
@@ -113,14 +126,55 @@ export function GateScanHud({
         ) : null}
       </CardContent>
 
+      {queueCounts ? (
+        <div className="mx-6 mb-3 flex flex-wrap items-center gap-2 border-t pt-3 text-xs">
+          <Badge variant="outline" className="font-mono">
+            Pending: {queueCounts.pending}
+          </Badge>
+          <Badge variant="secondary" className="font-mono">
+            Cleared: {queueCounts.cleared}
+          </Badge>
+          {queueCounts.held > 0 ? (
+            <Badge variant="destructive" className="font-mono">
+              Held: {queueCounts.held}
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="font-mono">
+              Held: 0
+            </Badge>
+          )}
+        </div>
+      ) : null}
+
       {result.canOverride || onNextScan ? (
-        <CardFooter className="justify-end gap-2">
-          {result.canOverride && onSupervisorOverride ? (
+        <CardFooter className="flex-wrap justify-end gap-2">
+          {result.canOverride &&
+          overrideReasonRequired &&
+          onSupervisorOverrideWithReason ? (
+            <input
+              type="text"
+              aria-label="Supervisor override reason"
+              placeholder="Mandatory override reason..."
+              value={overrideReason}
+              onChange={(e) => setOverrideReason(e.target.value)}
+              className="h-9 min-w-52 flex-1 rounded-md border bg-background px-3 text-xs"
+            />
+          ) : null}
+          {result.canOverride &&
+          (onSupervisorOverride || onSupervisorOverrideWithReason) ? (
             <Button
               type="button"
               variant="destructive"
+              disabled={!canSubmitOverride}
               data-agent-confirm={`Manually override terminal gate block for ticket ${result.ticketNumber ?? "unknown"}`}
-              onClick={() => onSupervisorOverride(result)}
+              onClick={() => {
+                if (onSupervisorOverrideWithReason) {
+                  onSupervisorOverrideWithReason(result, overrideReason.trim())
+                  setOverrideReason("")
+                } else {
+                  onSupervisorOverride?.(result)
+                }
+              }}
             >
               <ShieldAlertIcon data-icon="inline-start" />
               Override gate hold

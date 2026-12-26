@@ -129,13 +129,21 @@
   --ferry-font-size: 1rem;
 }
 
-/* 80mm thermal boarding pass container & print isolation */
-.ferry-ticket-80mm {
-  width: 80mm;
+/* 80mm / 58mm thermal ticket & tag containers + print isolation */
+.ferry-ticket-80mm,
+.ferry-ticket-58mm {
   max-width: 100%;
   background: #ffffff;
   color: #000000;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.ferry-ticket-80mm {
+  width: 80mm;
+}
+
+.ferry-ticket-58mm {
+  width: 58mm;
 }
 
 @media print {
@@ -144,19 +152,29 @@
   }
 
   .ferry-ticket-80mm,
-  .ferry-ticket-80mm * {
+  .ferry-ticket-80mm *,
+  .ferry-ticket-58mm,
+  .ferry-ticket-58mm * {
     visibility: visible;
   }
 
-  .ferry-ticket-80mm {
+  .ferry-ticket-80mm,
+  .ferry-ticket-58mm {
     position: fixed;
     inset: 0 auto auto 0;
-    width: 80mm !important;
     margin: 0 !important;
     padding: 3mm !important;
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
+  }
+
+  .ferry-ticket-80mm {
+    width: 80mm !important;
+  }
+
+  .ferry-ticket-58mm {
+    width: 58mm !important;
   }
 
   @page {

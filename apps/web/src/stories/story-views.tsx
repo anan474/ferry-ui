@@ -2,33 +2,54 @@ import * as React from "react"
 import {
   SAMPLE_ADVANCE_BOOKING,
   SAMPLE_ADVANCE_BOOKING_PAX,
+  SAMPLE_BAGGAGE_TAG,
+  SAMPLE_BERTHS,
+  SAMPLE_BERTH_STAYS,
   SAMPLE_BOARDING_PASS,
+  SAMPLE_BUNKER_DRAFT,
   SAMPLE_CHECKIN_RECORDS,
+  SAMPLE_DEPOSIT_ACCOUNT,
+  SAMPLE_DEPOSIT_LEDGER,
   SAMPLE_GATE_SCANS,
   SAMPLE_MRZ_STRINGS,
   SAMPLE_OCCUPANCY,
   SAMPLE_OPERATORS,
+  SAMPLE_PIDS_ROWS,
   SAMPLE_PORTS,
+  SAMPLE_RECEIPT,
+  SAMPLE_RETURN_CANDIDATES,
+  SAMPLE_SHIFT_SUMMARY,
+  SAMPLE_TENDERS,
   SAMPLE_TERMINALS,
   SAMPLE_TRAVEL_CLEARANCES,
   createSampleFareBreakdown,
   createSampleVoyages,
+  type BerthStay,
   type CurrencyCode,
   type FerryDensity,
   type GateScanResult,
   type MrzParseResult,
   type PassengerCategory,
   type Port,
+  type TenderAllocation,
+  type ThermalReceipt,
   type TravelClearanceState,
   type VoyageStatus,
 } from "@ferry-ui/core"
 import type { ColumnDef } from "@tanstack/react-table"
 import {
+  AgentDepositLedgerCard,
+  BerthTimelineBoard,
   BookingWorkspace,
+  BunkerMeterForm,
   CheckinDesk,
+  DsrSummaryGrid,
   PassengerIntakePanel,
+  PaymentTenderPanel,
+  PidsDisplayBoard,
   PrintManifestDialog,
   ResourceDataTable,
+  ReturnLegMatcherDialog,
   type PassengerIntakeValue,
 } from "@workspace/ui/blocks"
 import { TerminalAppShell, type SurfaceMode } from "@workspace/ui/layouts"
@@ -42,6 +63,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import {
+  BaggageTagLabel,
   BoardingPass80mm,
   FareTaxBreakdown,
   GateScanHud,
@@ -50,6 +72,7 @@ import {
   PassportMrzInput,
   RouteSwapBar,
   SyncHealthBanner,
+  ThermalReceipt80mm,
   TravelClearancePanel,
   TripSelectorBar,
   VoyageCard,
@@ -176,6 +199,20 @@ export function StoryCanvas({
   )
   const [tableCrudOpen, setTableCrudOpen] = React.useState(false)
   const [selectedPort, setSelectedPort] = React.useState<Port | null>(null)
+
+  const [tenders, setTenders] =
+    React.useState<TenderAllocation[]>(SAMPLE_TENDERS)
+  const [receiptWatermark, setReceiptWatermark] =
+    React.useState<ThermalReceipt["watermark"]>(undefined)
+  const [baggageWidth, setBaggageWidth] = React.useState<"80mm" | "58mm">("80mm")
+  const [returnMatcherOpen, setReturnMatcherOpen] = React.useState(false)
+  const [berthStays, setBerthStays] = React.useState<BerthStay[]>(
+    SAMPLE_BERTH_STAYS
+  )
+  const [pidsTheme, setPidsTheme] = React.useState<"dark" | "light" | "high">(
+    "dark"
+  )
+  const [lastActionNote, setLastActionNote] = React.useState<string | null>(null)
 
   const portColumns = React.useMemo<ColumnDef<Port, unknown>[]>(
     () => [
@@ -1081,6 +1118,189 @@ export function StoryCanvas({
                 <Button onClick={() => setTableCrudOpen(false)}>Save</Button>
               </div>
             }
+          />
+        </div>
+      )
+
+    case "block-payment-tender":
+      return (
+        <div className="flex max-w-3xl flex-col gap-3">
+          <PaymentTenderPanel
+            orderNo="ORD-261222-00812"
+            totalDue={{ amount: 152.5, currency: "MYR" }}
+            allocations={tenders}
+            onAllocationsChange={setTenders}
+            agentDepositAvailable={SAMPLE_DEPOSIT_ACCOUNT.availableBalance}
+            onSettle={(items) =>
+              setLastActionNote(`Settled ${items.length} tender line(s).`)
+            }
+            onVoidRefund={(req) =>
+              setLastActionNote(
+                `${req.action.toUpperCase()} requested: ${req.reason}`
+              )
+            }
+            density={density}
+          />
+          {lastActionNote ? (
+            <p className="font-mono text-xs text-muted-foreground">
+              {lastActionNote}
+            </p>
+          ) : null}
+        </div>
+      )
+
+    case "comp-thermal-receipt":
+      return (
+        <div className="flex flex-col items-start gap-4">
+          <ControlsBar title="Watermark">
+            {(["none", "COPY", "REPRINT", "VOIDED"] as const).map((wm) => (
+              <Button
+                key={wm}
+                type="button"
+                size="xs"
+                variant={
+                  (receiptWatermark ?? "none") === wm ? "default" : "outline"
+                }
+                onClick={() =>
+                  setReceiptWatermark(wm === "none" ? undefined : wm)
+                }
+              >
+                {wm === "none" ? "Original" : wm}
+              </Button>
+            ))}
+          </ControlsBar>
+          <ThermalReceipt80mm
+            receipt={{ ...SAMPLE_RECEIPT, watermark: receiptWatermark }}
+          />
+        </div>
+      )
+
+    case "block-dsr-summary":
+      return (
+        <DsrSummaryGrid
+          shift={SAMPLE_SHIFT_SUMMARY}
+          onPrint={() => setLastActionNote("Printed DSR snapshot.")}
+          onExportCsv={() => setLastActionNote("Exported DSR CSV.")}
+          onCloseShift={(id) => setLastActionNote(`Closed shift ${id}.`)}
+          density={density}
+        />
+      )
+
+    case "block-agent-deposit-ledger":
+      return (
+        <AgentDepositLedgerCard
+          account={SAMPLE_DEPOSIT_ACCOUNT}
+          entries={SAMPLE_DEPOSIT_LEDGER}
+          onTopUp={() => setLastActionNote("Opened top-up dialog.")}
+          onAdjust={() => setLastActionNote("Opened balance adjustment dialog.")}
+          density={density}
+        />
+      )
+
+    case "block-return-leg-matcher":
+      return (
+        <div className="flex flex-col items-start gap-3">
+          <Button type="button" onClick={() => setReturnMatcherOpen(true)}>
+            Open return leg matcher
+          </Button>
+          {lastActionNote ? (
+            <p className="font-mono text-xs text-muted-foreground">
+              {lastActionNote}
+            </p>
+          ) : null}
+          <ReturnLegMatcherDialog
+            open={returnMatcherOpen}
+            onOpenChange={setReturnMatcherOpen}
+            candidates={SAMPLE_RETURN_CANDIDATES}
+            onConfirmMatch={(leg, mode) =>
+              setLastActionNote(`Matched ${leg.ticketNo} via ${mode}`)
+            }
+          />
+        </div>
+      )
+
+    case "block-berth-timeline":
+      return (
+        <BerthTimelineBoard
+          berths={SAMPLE_BERTHS}
+          stays={berthStays}
+          windowStartIso="2026-12-21T22:00:00Z"
+          nowIso="2026-12-22T02:15:00Z"
+          timezone="Asia/Kuala_Lumpur"
+          density={density}
+          onReassignBerth={(stayId, targetBerthId) =>
+            setBerthStays((prev) =>
+              prev.map((stay) =>
+                stay.id === stayId
+                  ? { ...stay, berthId: targetBerthId, hasConflict: false }
+                  : stay
+              )
+            )
+          }
+        />
+      )
+
+    case "block-bunker-meter":
+      return (
+        <div className="max-w-3xl">
+          <BunkerMeterForm
+            initialDraft={SAMPLE_BUNKER_DRAFT}
+            onSubmit={(draft, computed) =>
+              setLastActionNote(
+                `Recorded ${computed.netVolume} ${draft.unit} for ${draft.vesselName}`
+              )
+            }
+            density={density}
+          />
+        </div>
+      )
+
+    case "comp-baggage-tag":
+      return (
+        <div className="flex flex-col items-start gap-4">
+          <ControlsBar title="Paper Width">
+            {(["80mm", "58mm"] as const).map((w) => (
+              <Button
+                key={w}
+                type="button"
+                size="xs"
+                variant={baggageWidth === w ? "default" : "outline"}
+                onClick={() => setBaggageWidth(w)}
+              >
+                {w}
+              </Button>
+            ))}
+          </ControlsBar>
+          <BaggageTagLabel tag={SAMPLE_BAGGAGE_TAG} paperWidth={baggageWidth} />
+        </div>
+      )
+
+    case "block-pids-display":
+      return (
+        <div className="flex flex-col gap-4">
+          <ControlsBar title="Kiosk Theme">
+            {(["dark", "light", "high"] as const).map((t) => (
+              <Button
+                key={t}
+                type="button"
+                size="xs"
+                variant={pidsTheme === t ? "default" : "outline"}
+                onClick={() => setPidsTheme(t)}
+              >
+                {t}
+              </Button>
+            ))}
+          </ControlsBar>
+          <PidsDisplayBoard
+            terminalName="Puteri Harbour International Terminal"
+            terminalCode="MYPTH"
+            timezone="Asia/Kuala_Lumpur"
+            rows={SAMPLE_PIDS_ROWS}
+            theme={pidsTheme}
+            pageSize={5}
+            rotateIntervalMs={0}
+            nowIso="2026-12-22T01:28:15Z"
+            announcement="NS-204 to Batam Centre is now boarding at Gate B2 / Jetty 1."
           />
         </div>
       )

@@ -7,7 +7,7 @@
       "name": "ferry-tokens",
       "type": "registry:file",
       "title": "Ferry Semantic Tokens",
-      "description": "Maritime semantic CSS variables for voyage statuses, deck seats, density modes, high-contrast outdoor mode, and 80mm thermal ticket print isolation.",
+      "description": "Maritime semantic CSS variables for voyage statuses, deck seats, density modes, high-contrast outdoor mode, and 58mm/80mm thermal print isolation.",
       "files": [
         {
           "path": "packages/core/src/tokens/ferry.css",
@@ -20,7 +20,7 @@
       "name": "ferry-core",
       "type": "registry:lib",
       "title": "Ferry Domain Schemas & Utilities",
-      "description": "Backend-agnostic TypeScript schemas (Port, Voyage, Passenger, OccupancyMetrics, TravelClearanceState, CheckinRecord, AdvanceBookingSummary, FareBreakdown, BoardingPass, GateScanResult), ICAO TD3 MRZ parser, two-tier passport validity checker (6m 11d strict floor / 7m 16d NTL advisory), and multi-currency/timezone formatters.",
+      "description": "Backend-agnostic TypeScript schemas (Port, Voyage, Passenger, OccupancyMetrics, TravelClearanceState, CheckinRecord, AdvanceBookingSummary, FareBreakdown, BoardingPass, GateScanResult, Payment/Receipt/DSR, AgentDepositLedger, ReturnMatch, BerthStay, BunkerDelivery, BaggageTag, PidsRow), ICAO TD3 MRZ parser, two-tier passport validity checker, deterministic QR matrix helper, and multi-currency/timezone formatters.",
       "files": [
         {
           "path": "packages/core/src/schemas/index.ts",
@@ -38,7 +38,7 @@
       "name": "ferry-fixtures",
       "type": "registry:lib",
       "title": "Ferry Mock Fixtures",
-      "description": "Realistic cross-border Southeast Asia ferry ports (UN/LOCODE), sailings, occupancy metrics, check-in records, advance bookings, fares, valid/advisory/strict-floor/expired MRZ samples, boarding pass, and gate scan scenarios.",
+      "description": "Realistic cross-border Southeast Asia ferry ports (UN/LOCODE), sailings, occupancy metrics, check-in records, advance bookings, fares, MRZ samples, boarding pass, gate scan scenarios, payments/receipts/DSR, deposit ledger, return candidates, berth stays, bunker draft, baggage tag, and PIDS rows.",
       "files": [
         {
           "path": "packages/core/src/fixtures/index.ts",
@@ -52,7 +52,7 @@
       "type": "registry:component",
       "title": "Port Selector & Route Swap Bar",
       "description": "Keyboard-first UN/LOCODE port combobox and origin/destination swap bar built on @ui-sdk/react/combobox.",
-      "dependencies": ["lucide-react", "@ui-sdk/react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge", "button", "combobox"],
       "files": [
         {
@@ -66,6 +66,7 @@
       "type": "registry:component",
       "title": "Voyage Status Badge",
       "description": "Semantic maritime status pill for scheduled, boarding, final call, delayed, departed, and cancelled sailings.",
+      "dependencies": ["@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge"],
       "files": [
         {
@@ -79,7 +80,7 @@
       "type": "registry:component",
       "title": "Voyage Card",
       "description": "Density-aware sailing card with port-local departure/arrival times, cabin quota occupancy progress, multi-currency fares, and status badge.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge", "button", "card", "progress", "separator"],
       "files": [
         {
@@ -97,7 +98,7 @@
       "type": "registry:component",
       "title": "Trip Selector Bar",
       "description": "Operational date + voyage selector with optional terminal Sync, Manifest Reconcile, remaining seats badge, and past-trip guard banner.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["alert", "badge", "button", "field", "input", "select"],
       "files": [
         {
@@ -111,7 +112,7 @@
       "type": "registry:component",
       "title": "Occupancy Barometer (9-Metric POS Strip)",
       "description": "Compact vessel occupancy progress bar with status badge and 9-metric counter strip (Total Seat, Available, Check-In, Boarded, Cancelled, Advance, Agent, Internal, Online).",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge", "progress"],
       "files": [
         {
@@ -125,7 +126,7 @@
       "type": "registry:component",
       "title": "Passport MRZ Input & Two-Tier Expiry Alert",
       "description": "1-swipe ICAO 9303 TD3 passport MRZ parser with check-digit validation and two-tier cross-border validity alerts (strict floor + NTL advisory buffer).",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["alert", "badge", "button", "checkbox", "field", "textarea"],
       "files": [
         {
@@ -143,7 +144,7 @@
       "type": "registry:component",
       "title": "Travel Clearance & Visa Override Panel",
       "description": "VoA/e-VoA advisory acknowledgment checkbox and supervisory visa exemption override card with canonical document exemption types and data-agent-confirm guard.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["alert", "badge", "button", "checkbox", "field", "input", "select"],
       "files": [
         {
@@ -157,6 +158,7 @@
       "type": "registry:component",
       "title": "Passenger Category Toggle",
       "description": "Compact ToggleGroup for Adult, Child, Infant, FOC, and Senior passenger categories.",
+      "dependencies": ["@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["toggle-group"],
       "files": [
         {
@@ -170,7 +172,7 @@
       "type": "registry:component",
       "title": "Fare & Seaport Tax Breakdown",
       "description": "Itemized maritime fare card supporting base fare, seaport taxes, passenger insurance, and TWA/ATWA return tax escrow.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge", "card", "separator"],
       "files": [
         {
@@ -184,7 +186,7 @@
       "type": "registry:component",
       "title": "80mm Thermal Boarding Pass",
       "description": "Monochrome-safe exact 80mm thermal ticket preview with deterministic QR code and isolated @media print support.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["button"],
       "files": [
         {
@@ -194,11 +196,39 @@
       ]
     },
     {
+      "name": "thermal-receipt-80mm",
+      "type": "registry:component",
+      "title": "80mm Thermal Payment Receipt",
+      "description": "Monochrome-safe 80mm financial payment receipt decoupled from boarding passes with operator/tax ID header, itemized lines, tender split, optional e-invoice QR slot, and COPY/REPRINT/VOIDED watermarks.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ferry/ticketing/thermal-receipt-80mm.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "baggage-tag-label",
+      "type": "registry:component",
+      "title": "Thermal Baggage Tag Label (58mm / 80mm)",
+      "description": "Monochrome-safe luggage tag with bold UN/LOCODE destination, piece count (i of N), weight, excess fee box, manifest entry reference, QR code, and tear-off claim stub.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["badge", "button"],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ferry/ticketing/baggage-tag-label.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "gate-scan-hud",
       "type": "registry:component",
       "title": "Terminal Gate Scan HUD",
       "description": "High-contrast autogate and gangway boarding feedback card for valid, duplicate, wrong sailing, and expired ticket scans.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge", "button", "card"],
       "files": [
         {
@@ -212,7 +242,7 @@
       "type": "registry:component",
       "title": "Overbooking & Turnstile Sync Health Banner",
       "description": "High-visibility overbooking capacity barrier and unsynced terminal boarding-pass alert with Resend All action.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["alert", "badge", "button"],
       "files": [
         {
@@ -226,7 +256,7 @@
       "type": "registry:block",
       "title": "Counter POS Check-In Desk",
       "description": "Complete counter check-in workspace with OccupancyBarometer, TripSelectorBar, SyncHealthBanner, status/agent filters, search, and passenger manifest table.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge", "button", "card", "input", "select", "toggle-group", "occupancy-barometer", "trip-selector-bar", "sync-health-banner"],
       "files": [
         {
@@ -240,7 +270,7 @@
       "type": "registry:block",
       "title": "Two-Panel Passenger Intake",
       "description": "Battle-tested two-panel intake: live Passport Profile summary + two-tier validity alerts on the left; MRZ swipe, Travel Clearance override, dual-column document/identity fields on the right.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge", "button", "card", "field", "input", "toggle-group", "passport-mrz-input", "travel-clearance-panel", "passenger-category-toggle"],
       "files": [
         {
@@ -250,11 +280,39 @@
       ]
     },
     {
+      "name": "payment-tender-panel",
+      "type": "registry:block",
+      "title": "Multi-Tender Payment Panel & Void/Refund Dialog",
+      "description": "Split-tender POS checkout supporting Cash (live change calculation), Card, QR, Agent Deposit (balance check), and Gateway, plus built-in supervisor Void/Refund Dialog with data-agent-confirm.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["badge", "button", "card", "dialog", "field", "input", "select", "separator", "toggle-group"],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/pos/payment-tender-panel.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "dsr-summary-grid",
+      "type": "registry:block",
+      "title": "DSR & Cashier Shift Summary Grid",
+      "description": "Multi-currency Daily Sales Report KPI strip, tender breakdown pills, expected vs counted cash variance bar, passenger-category matrix table, and confirmable close-shift action.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["badge", "button", "card", "dialog", "separator", "table"],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/pos/dsr-summary-grid.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "booking-workspace",
       "type": "registry:block",
       "title": "Advance Booking Workspace",
       "description": "Full-viewport reservation workspace with status/hold/audit header, DOCX/Excel import-export toolbar, and Manifest, Capacity, and Documents tabs.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge", "button", "card", "progress", "tabs"],
       "files": [
         {
@@ -264,11 +322,39 @@
       ]
     },
     {
+      "name": "agent-deposit-ledger-card",
+      "type": "registry:block",
+      "title": "Agent Deposit Ledger Card",
+      "description": "Travel agent prepaid balance header (available, held, credit limit, low-balance alert), Top-up/Adjust actions with data-agent-confirm, and lightweight filterable append-only ledger table.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["badge", "button", "card", "input", "select", "separator", "table"],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/advance-booking/agent-deposit-ledger-card.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "return-leg-matcher-dialog",
+      "type": "registry:block",
+      "title": "Return Leg Matcher Dialog (ARET / ATRET / XCH)",
+      "description": "Controlled dialog for matching open outward ticket legs with mode toggle, search, eligibility indicators, escrow dest tax & fare-delta preview, and data-agent-confirm guard.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["alert", "badge", "button", "dialog", "input", "separator", "toggle-group"],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/advance-booking/return-leg-matcher-dialog.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "print-manifest-dialog",
       "type": "registry:block",
       "title": "Print IMO Manifest Dialog",
       "description": "Scoped TripSelectorBar modal exposing Pre-Boarded, Pre-Boarded (All), and Boarded manifest actions gated on voyage selection.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["button", "dialog", "trip-selector-bar"],
       "files": [
         {
@@ -278,11 +364,57 @@
       ]
     },
     {
+      "name": "berth-timeline-board",
+      "type": "registry:block",
+      "title": "Berth Timeline Board (12h / 24h Turnaround Gantt)",
+      "description": "CSS-grid jetty occupancy timeline with automatic overlap conflict detection, current-time marker, semantic stay statuses, and keyboard-accessible berth reassignment.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["badge", "button", "card", "select", "toggle-group"],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/terminal/berth-timeline-board.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pids-display-board",
+      "type": "registry:block",
+      "title": "PIDS Public TV Display Board",
+      "description": "Full-screen 16:9 Passenger Information Display System with departures/arrivals/combined modes, live port-local clock, paginated rotation, ticker bar, and dark/high-contrast kiosk themes.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["badge", "button", "toggle-group"],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ferry/schedule/voyage-status-badge.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "packages/ui/src/blocks/terminal/pids-display-board.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "bunker-meter-form",
+      "type": "registry:block",
+      "title": "Bunker Delivery Meter Form",
+      "description": "Marine fuel delivery form computing net volume from start/end flow-meter readings, tariff preview, density/temp notes, and data-agent-confirm submit.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["alert", "badge", "button", "card", "field", "input", "select", "separator", "textarea"],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/ancillary/bunker-meter-form.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "terminal-app-shell",
       "type": "registry:block",
       "title": "Terminal App Shell (2D Context Switcher)",
       "description": "Responsive collapsible sidebar + sticky command bar with 2D multi-tenant switcher (Terminal + optional Operator with All-Operators / locked-badge modes), dirty-draft confirm Dialog (data-agent-confirm), and Light/Dark/Glare surface toggle.",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["badge", "button", "dialog", "select", "separator", "toggle-group"],
       "files": [
         {
@@ -296,11 +428,67 @@
       "type": "registry:block",
       "title": "Resource Data Table & CRUD Shell",
       "description": "Reusable TanStack Table v8 master-data block supporting both client-side and controlled server-side pagination/sorting/filtering, search toolbar, row action DropdownMenu, and configurable Dialog/Sheet CRUD shell.",
-      "dependencies": ["@tanstack/react-table@^8", "lucide-react"],
+      "dependencies": ["@tanstack/react-table@^8", "lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
       "registryDependencies": ["button", "dialog", "dropdown-menu", "input", "select", "sheet", "table"],
       "files": [
         {
           "path": "packages/ui/src/blocks/data/resource-data-table.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "voucher-concession-panel",
+      "type": "registry:component",
+      "title": "Voucher & Concession Panel",
+      "description": "Collapsible counter POS discount panel supporting authorized presets (with optional staff ID) and manual promo code lookup formatted with Money.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["badge", "button", "card", "field", "input", "select", "toggle-group"],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ferry/ticketing/voucher-concession-panel.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "post-payment-dialog",
+      "type": "registry:block",
+      "title": "Post-Payment Completion Dialog",
+      "description": "Keyboard-first ticket issuance completion dialog preserving counter POS shortcuts (Space/Enter print passes, R receipt, Esc next customer).",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["button", "dialog"],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/pos/post-payment-dialog.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "gateway-payment-dialog",
+      "type": "registry:block",
+      "title": "Gateway QR Payment Dialog",
+      "description": "Provider-agnostic QR payment dialog with status badge, expiry countdown, printable 80mm QR slip wrapper, and consumer QR slot.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["badge", "button", "dialog"],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/pos/gateway-payment-dialog.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "manifest-import-dialog",
+      "type": "registry:block",
+      "title": "Manifest Import Preview Dialog",
+      "description": "Reusable bulk Excel/CSV passenger manifest import shell with preview table, row-level validation errors, and data-agent-confirm import trigger.",
+      "dependencies": ["lucide-react", "@ui-sdk/react@0.1.0-beta.26", "@ui-sdk/core@0.1.0-beta.26"],
+      "registryDependencies": ["badge", "button", "dialog", "table"],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/manifest/manifest-import-dialog.tsx",
           "type": "registry:block"
         }
       ]

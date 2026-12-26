@@ -117,6 +117,20 @@ export const REGISTRY_ITEMS: readonly RegistryEntry[] = [
       "Monochrome-safe exact 80mm thermal ticket preview with deterministic QR code and @media print isolation.",
   },
   {
+    name: "thermal-receipt-80mm",
+    type: "registry:component",
+    title: "80mm Thermal Payment Receipt",
+    summary:
+      "Decoupled financial 80mm receipt with operator tax ID, tender split, e-invoice QR, and COPY/REPRINT/VOIDED watermarks.",
+  },
+  {
+    name: "baggage-tag-label",
+    type: "registry:component",
+    title: "Thermal Baggage Tag (58mm / 80mm)",
+    summary:
+      "Monochrome-safe luggage tag with bold UN/LOCODE destination, piece count, weight, excess fee, QR, and tear-off claim stub.",
+  },
+  {
     name: "gate-scan-hud",
     type: "registry:component",
     title: "Terminal Gate Scan HUD",
@@ -145,6 +159,20 @@ export const REGISTRY_ITEMS: readonly RegistryEntry[] = [
       "Live Passport Profile + two-tier validity alerts on the left; MRZ swipe, Travel Clearance, and identity fields on the right.",
   },
   {
+    name: "payment-tender-panel",
+    type: "registry:block",
+    title: "Multi-Tender Payment Panel",
+    summary:
+      "Split-tender checkout (Cash w/ change, Card, QR, Agent Deposit, Gateway) + supervisor Void/Refund Dialog.",
+  },
+  {
+    name: "dsr-summary-grid",
+    type: "registry:block",
+    title: "DSR & Cashier Shift Summary",
+    summary:
+      "Multi-currency KPI strip, tender breakdown pills, cash drawer variance, category table, and close-shift confirm dialog.",
+  },
+  {
     name: "booking-workspace",
     type: "registry:block",
     title: "Advance Booking Workspace",
@@ -152,11 +180,46 @@ export const REGISTRY_ITEMS: readonly RegistryEntry[] = [
       "Reservation workspace with status/hold/audit header, DOCX/Excel toolbar, and Manifest, Capacity, and Documents tabs.",
   },
   {
+    name: "agent-deposit-ledger-card",
+    type: "registry:block",
+    title: "Agent Deposit Ledger Card",
+    summary:
+      "Prepaid travel agent balance header with low-balance warning and filterable append-only ledger table.",
+  },
+  {
+    name: "return-leg-matcher-dialog",
+    type: "registry:block",
+    title: "Return Leg Matcher Dialog",
+    summary:
+      "Open outward ticket matcher (ARET/ATRET/XCH) with eligibility states, escrow dest tax & fare-delta preview.",
+  },
+  {
     name: "print-manifest-dialog",
     type: "registry:block",
     title: "Print IMO Manifest Dialog",
     summary:
       "Scoped TripSelectorBar modal with Pre-Boarded, Pre-Boarded (All), and Boarded actions gated on voyage selection.",
+  },
+  {
+    name: "berth-timeline-board",
+    type: "registry:block",
+    title: "Berth Timeline Board",
+    summary:
+      "CSS-grid 12h/24h turnaround Gantt with auto overlap conflict detection and keyboard berth reassignment.",
+  },
+  {
+    name: "pids-display-board",
+    type: "registry:block",
+    title: "PIDS Public TV Display Board",
+    summary:
+      "16:9 terminal TV display with departures/arrivals/combined modes, live clock, pagination, ticker, and kiosk themes.",
+  },
+  {
+    name: "bunker-meter-form",
+    type: "registry:block",
+    title: "Bunker Delivery Meter Form",
+    summary:
+      "Marine fuel delivery form computing net volume from meter start/end delta with tariff preview and confirmation guard.",
   },
   {
     name: "terminal-app-shell",
@@ -189,7 +252,7 @@ export const STORIES: readonly StoryMeta[] = [
     group: "Getting Started",
     title: "Registry Index",
     description:
-      "All 22 installable tokens, schemas, fixtures, components, workflow blocks, layout shells, and agent rules.",
+      "All 31 installable tokens, schemas, fixtures, components, workflow blocks, layout shells, and agent rules.",
     registryName: "ferry-core",
     registryType: "registry:lib",
     sourcePath: "registry.json",
@@ -230,6 +293,28 @@ export const STORIES: readonly StoryMeta[] = [
     sourcePath: "packages/ui/src/blocks/pos/passenger-intake-panel.tsx",
   },
   {
+    id: "block-payment-tender",
+    section: "Blocks",
+    group: "POS",
+    title: "Payment Tender Panel",
+    description:
+      "Split-tender checkout (Cash, Card, QR, Agent Deposit, Gateway) with live change calc and supervisor Void/Refund Dialog.",
+    registryName: "payment-tender-panel",
+    registryType: "registry:block",
+    sourcePath: "packages/ui/src/blocks/pos/payment-tender-panel.tsx",
+  },
+  {
+    id: "block-dsr-summary",
+    section: "Blocks",
+    group: "POS",
+    title: "DSR & Cashier Shift",
+    description:
+      "Multi-currency KPI strip, tender breakdown pills, cash drawer variance, category matrix, and close-shift confirm dialog.",
+    registryName: "dsr-summary-grid",
+    registryType: "registry:block",
+    sourcePath: "packages/ui/src/blocks/pos/dsr-summary-grid.tsx",
+  },
+  {
     id: "block-booking-workspace",
     section: "Blocks",
     group: "Advance Booking",
@@ -239,6 +324,61 @@ export const STORIES: readonly StoryMeta[] = [
     registryName: "booking-workspace",
     registryType: "registry:block",
     sourcePath: "packages/ui/src/blocks/advance-booking/booking-workspace.tsx",
+  },
+  {
+    id: "block-agent-deposit-ledger",
+    section: "Blocks",
+    group: "Advance Booking",
+    title: "Agent Deposit Ledger",
+    description:
+      "Travel agent prepaid balance header with low-balance warning and filterable append-only ledger table.",
+    registryName: "agent-deposit-ledger-card",
+    registryType: "registry:block",
+    sourcePath: "packages/ui/src/blocks/advance-booking/agent-deposit-ledger-card.tsx",
+  },
+  {
+    id: "block-return-leg-matcher",
+    section: "Blocks",
+    group: "Advance Booking",
+    title: "Return Leg Matcher",
+    description:
+      "Controlled dialog matching open outward ticket legs for ARET, ATRET, and XCH with eligibility & fare-delta preview.",
+    registryName: "return-leg-matcher-dialog",
+    registryType: "registry:block",
+    sourcePath: "packages/ui/src/blocks/advance-booking/return-leg-matcher-dialog.tsx",
+  },
+  {
+    id: "block-berth-timeline",
+    section: "Blocks",
+    group: "Terminal Ops",
+    title: "Berth Timeline Board",
+    description:
+      "CSS-grid 12h/24h jetty occupancy Gantt with automatic overlap conflict detection and keyboard berth reassignment.",
+    registryName: "berth-timeline-board",
+    registryType: "registry:block",
+    sourcePath: "packages/ui/src/blocks/terminal/berth-timeline-board.tsx",
+  },
+  {
+    id: "block-pids-display",
+    section: "Blocks",
+    group: "Terminal Ops",
+    title: "PIDS TV Display Board",
+    description:
+      "16:9 public display board with departures/arrivals/combined modes, port-local clock, pagination, ticker, and kiosk themes.",
+    registryName: "pids-display-board",
+    registryType: "registry:block",
+    sourcePath: "packages/ui/src/blocks/terminal/pids-display-board.tsx",
+  },
+  {
+    id: "block-bunker-meter",
+    section: "Blocks",
+    group: "Ancillary Billing",
+    title: "Bunker Meter Form",
+    description:
+      "Marine fuel delivery form computing net volume and tariff preview from flow-meter readings with data-agent-confirm.",
+    registryName: "bunker-meter-form",
+    registryType: "registry:block",
+    sourcePath: "packages/ui/src/blocks/ancillary/bunker-meter-form.tsx",
   },
   {
     id: "block-print-manifest",
@@ -384,6 +524,28 @@ export const STORIES: readonly StoryMeta[] = [
     registryName: "boarding-pass-80mm",
     registryType: "registry:component",
     sourcePath: "packages/ui/src/components/ferry/ticketing/boarding-pass-80mm.tsx",
+  },
+  {
+    id: "comp-thermal-receipt",
+    section: "Components",
+    group: "Ticketing",
+    title: "80mm Payment Receipt",
+    description:
+      "Financial 80mm receipt decoupled from boarding passes with operator tax ID, tender split, e-invoice QR, and watermarks.",
+    registryName: "thermal-receipt-80mm",
+    registryType: "registry:component",
+    sourcePath: "packages/ui/src/components/ferry/ticketing/thermal-receipt-80mm.tsx",
+  },
+  {
+    id: "comp-baggage-tag",
+    section: "Components",
+    group: "Ticketing",
+    title: "Baggage Tag (58mm / 80mm)",
+    description:
+      "Monochrome-safe luggage tag with bold UN/LOCODE destination, piece count, weight, excess fee, QR, and tear-off claim stub.",
+    registryName: "baggage-tag-label",
+    registryType: "registry:component",
+    sourcePath: "packages/ui/src/components/ferry/ticketing/baggage-tag-label.tsx",
   },
   {
     id: "comp-gate-scan-hud",

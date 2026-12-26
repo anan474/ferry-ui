@@ -284,3 +284,63 @@ export function formatPortTime(
     return isoTimestamp.slice(11, 16)
   }
 }
+
+export function formatPortDateTime(
+  isoTimestamp: string,
+  timezone: string,
+  locale = "en-GB"
+): string {
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: timezone,
+    }).format(new Date(isoTimestamp))
+  } catch {
+    return isoTimestamp.slice(0, 16).replace("T", " ")
+  }
+}
+
+/**
+ * Generates a deterministic monochrome QR-style matrix suitable for
+ * thermal ticket, receipt, and baggage tag previews.
+ */
+export function buildQrMatrix(payload: string, size = 21): boolean[] {
+  let hash = 2166136261
+  for (let i = 0; i < payload.length; i++) {
+    hash ^= payload.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+
+  const cells: boolean[] = new Array(size * size).fill(false)
+  const isFinder = (r: number, c: number) => {
+    const inTopLeft = r < 7 && c < 7
+    const inTopRight = r < 7 && c >= size - 7
+    const inBottomLeft = r >= size - 7 && c < 7
+    if (!inTopLeft && !inTopRight && !inBottomLeft) return null
+
+    const lr = r >= size - 7 ? r - (size - 7) : r
+    const lc = c >= size - 7 ? c - (size - 7) : c
+    const onOuter = lr === 0 || lr === 6 || lc === 0 || lc === 6
+    const inCenter = lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4
+    return onOuter || inCenter
+  }
+
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const finder = isFinder(r, c)
+      if (finder !== null) {
+        cells[r * size + c] = finder
+        continue
+      }
+      hash ^= (r * 31 + c * 17) & 0xff
+      hash = Math.imul(hash, 16777619)
+      cells[r * size + c] = (hash & 1) === 1
+    }
+  }
+  return cells
+}

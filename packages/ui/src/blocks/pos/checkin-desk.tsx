@@ -59,6 +59,10 @@ export interface CheckinDeskProps {
   onRefresh?: () => void
   onSelectRow?: (record: CheckinRecord) => void
   onPrintRow?: (record: CheckinRecord) => void
+  selectedIds?: string[]
+  onSelectedIdsChange?: (ids: string[]) => void
+  onBulkCheckin?: (records: CheckinRecord[]) => void
+  onTransferSelected?: (records: CheckinRecord[]) => void
   density?: FerryDensity
   className?: string
 }
@@ -84,9 +88,31 @@ export function CheckinDesk({
   onRefresh,
   onSelectRow,
   onPrintRow,
+  selectedIds,
+  onSelectedIdsChange,
+  onBulkCheckin,
+  onTransferSelected,
   density = "default",
   className,
 }: CheckinDeskProps) {
+  const showSelection = Boolean(
+    onSelectedIdsChange || onBulkCheckin || onTransferSelected
+  )
+  const selectedSet = React.useMemo(
+    () => new Set(selectedIds ?? []),
+    [selectedIds]
+  )
+  const selectedRecords = React.useMemo(
+    () => records.filter((r) => selectedSet.has(r.id)),
+    [records, selectedSet]
+  )
+  const toggleRow = (id: string) => {
+    if (!onSelectedIdsChange) return
+    const next = new Set(selectedSet)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    onSelectedIdsChange(Array.from(next))
+  }
   const [statusFilter, setStatusFilter] =
     React.useState<CheckinStatusFilter>("ALL")
   const [agentFilter, setAgentFilter] = React.useState<string>("ALL")
@@ -280,10 +306,42 @@ export function CheckinDesk({
           </div>
         </div>
 
+        {showSelection && selectedSet.size > 0 ? (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs">
+            <span className="font-medium">
+              {selectedSet.size} selected
+            </span>
+            <div className="flex items-center gap-2">
+              {onBulkCheckin ? (
+                <Button
+                  type="button"
+                  size="xs"
+                  data-agent-confirm="bulk-checkin"
+                  onClick={() => onBulkCheckin(selectedRecords)}
+                >
+                  Bulk check-in
+                </Button>
+              ) : null}
+              {onTransferSelected ? (
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  data-agent-confirm="transfer-manifest"
+                  onClick={() => onTransferSelected(selectedRecords)}
+                >
+                  Transfer selected
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
         <div className="overflow-x-auto rounded-xl border">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
               <tr className="border-b bg-muted/40 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                {showSelection ? <th className="w-9 px-3 py-2" /> : null}
                 <th className="px-3 py-2">No.</th>
                 <th className="px-3 py-2">Boarding Pass</th>
                 <th className="px-3 py-2">Terminal BP</th>
@@ -300,7 +358,7 @@ export function CheckinDesk({
               {filteredRecords.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={10}
+                    colSpan={showSelection ? 11 : 10}
                     className="px-3 py-8 text-center text-muted-foreground"
                   >
                     No passenger records match the current filter.
@@ -312,6 +370,17 @@ export function CheckinDesk({
                     key={row.id}
                     className="hover:bg-muted/25"
                   >
+                    {showSelection ? (
+                      <td className="px-3 py-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${row.passengerName}`}
+                          checked={selectedSet.has(row.id)}
+                          onChange={() => toggleRow(row.id)}
+                          className="size-4 accent-primary"
+                        />
+                      </td>
+                    ) : null}
                     <td className="px-3 py-2 font-mono text-muted-foreground">
                       {idx + 1}
                     </td>

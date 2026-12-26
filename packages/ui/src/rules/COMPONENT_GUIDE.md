@@ -16,7 +16,9 @@ Quick reference for humans and AI coding agents deciding when to use each domain
 | `TravelClearancePanel` | Sovereign visa/VoA advisory acknowledgment and exemption document override. | Domestic routes with no immigration clearance rules. | `TravelClearanceState` |
 | `PassengerCategoryToggle` | Quick Adult / Child / Infant segmented toggle in POS intake. | Multi-select filters or arbitrary tariff lists. | `PassengerCategory` |
 | `FareTaxBreakdown` | Checkout summary, POS tender screen, or agent quote showing base fare, seaport taxes, insurance, and return tax escrow. | Simple single-number price tags (use `formatMoney`). | `FareBreakdown` |
-| `BoardingPass80mm` | POS thermal ticket preview and `window.print()` 80mm receipt output. | Financial payment receipts or mobile wallet passes. | `BoardingPass` |
+| `BoardingPass80mm` | POS thermal ticket preview and `window.print()` 80mm boarding pass output. | Financial payment receipts (`ThermalReceipt80mm`) or mobile wallet passes. | `BoardingPass` |
+| `ThermalReceipt80mm` | Financial 80mm payment receipt with operator/tax ID, itemized fare/tax/discount lines, tender split, optional e-invoice QR, and `COPY`/`REPRINT`/`VOIDED` watermarks. | Passenger boarding passes (`BoardingPass80mm`). | `ThermalReceipt` |
+| `BaggageTagLabel` | Monochrome-safe `58mm`/`80mm` luggage tag linked to `manifestEntryId` with destination UN/LOCODE, piece `i of N`, weight, excess fee, QR, and tear-off stub. | Passenger tickets or shipping manifests. | `BaggageTag` |
 | `GateScanHud` | Autogate or gangway scanner feedback for `valid`, `duplicate`, `wrong_sailing`, `expired`, or `invalid` scans. | Background sync errors or network drops (use `Alert`). | `GateScanResult` |
 | `SyncHealthBanner` | Alert banner for overbooked sailings or unsynced terminal manifest entries with Resend All action. | Transient toast confirmations. | `overbookedExcess`, `unsyncedCount` |
 
@@ -26,8 +28,15 @@ Quick reference for humans and AI coding agents deciding when to use each domain
 | :--- | :--- | :--- |
 | `CheckinDesk` | Complete Counter POS check-in surface with TripSelectorBar, OccupancyBarometer, SyncHealthBanner, and manifest list. | `src/blocks/pos/checkin-desk.tsx` |
 | `PassengerIntakePanel` | Two-panel passenger intake combining live Passport Profile summary, MRZ swipe, two-tier validity alerts, and Travel Clearance. | `src/blocks/pos/passenger-intake-panel.tsx` |
+| `PaymentTenderPanel` | Split-tender checkout (`cash` w/ change, `card`, `qr`, `agent_deposit`, `gateway`) plus supervisor Void/Refund `Dialog` (`data-agent-confirm`). | `src/blocks/pos/payment-tender-panel.tsx` |
+| `DsrSummaryGrid` | Multi-currency DSR & Cashier Shift reconciliation KPI strip, tender pills, cash drawer variance, category matrix, and close-shift confirm dialog. | `src/blocks/pos/dsr-summary-grid.tsx` |
 | `BookingWorkspace` | Full-viewport Advance Booking reservation workspace with status/hold/audit header and Manifest, Capacity, and Documents tabs. | `src/blocks/advance-booking/booking-workspace.tsx` |
+| `AgentDepositLedgerCard` | Prepaid travel agent balance header (low-balance warning, Top-up/Adjust callbacks) and filterable append-only ledger table. | `src/blocks/advance-booking/agent-deposit-ledger-card.tsx` |
+| `ReturnLegMatcherDialog` | Open outward ticket return matcher (`ARET` / `ATRET` / `XCH`) with eligibility checks, escrow `destTax` / fare-delta preview, and `data-agent-confirm`. | `src/blocks/advance-booking/return-leg-matcher-dialog.tsx` |
 | `PrintManifestDialog` | Scoped modal exposing Pre-Boarded, Pre-Boarded (All), and Boarded IMO manifest print actions. | `src/blocks/manifest/print-manifest-dialog.tsx` |
+| `BerthTimelineBoard` | CSS-grid 12h/24h turnaround Gantt with auto-detected overlap conflicts, current-time line, and keyboard berth reassignment. | `src/blocks/terminal/berth-timeline-board.tsx` |
+| `PidsDisplayBoard` | Full-screen 16:9 public TV display supporting `departures` / `arrivals` / `combined`, live port-local clock, pagination, ticker, and dark/high-contrast kiosk themes. | `src/blocks/terminal/pids-display-board.tsx` |
+| `BunkerMeterForm` | Marine fuel delivery metering form computing net volume and tariff preview from start/end meter readings with `data-agent-confirm`. | `src/blocks/ancillary/bunker-meter-form.tsx` |
 | `ResourceDataTable` | Reusable TanStack Table v8 master-data table (client or server-side pagination/sorting/filtering) with row actions and Dialog/Sheet CRUD shell. | `src/blocks/data/resource-data-table.tsx` |
 
 ## Layouts (`src/layouts/`)
@@ -35,3 +44,7 @@ Quick reference for humans and AI coding agents deciding when to use each domain
 | Layout | When to Use | Path |
 | :--- | :--- | :--- |
 | `TerminalAppShell` | Multi-terminal & multi-operator admin/POS shell with collapsible sidebar, 2D Context Switcher, dirty-draft confirm Dialog (`data-agent-confirm`), and Light/Dark/Glare toggle. | `src/layouts/terminal-app-shell.tsx` |
+
+## Install Note (`ferry-agent-rules`)
+
+Install `ferry-tokens` and `ferry-core` before adding domain components or blocks. `ferry-agent-rules` targets `.agents/rules/ferry-*.md` relative to the project where `shadcn` runs — in monorepos where `components.json` lives inside `frontend/`, move the generated files from `frontend/src/.agents/rules/` (or `frontend/.agents/rules/`) up to the repo root `.agents/rules/`.

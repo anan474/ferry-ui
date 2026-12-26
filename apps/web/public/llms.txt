@@ -4,16 +4,22 @@
 
 ## Target Systems
 - Multi-Terminal Management & Data Center (2D `terminal_id × ferry_operator_id` operations & master data)
-- Counter Ticketing POS (keyboard-first, 1-swipe passport MRZ, two-tier validity, 80mm thermal printing)
-- Ferry Terminal / Autogate (high-contrast outdoor glare mode, scan verdicts, FIDS)
-- Advance Booking & Travel Agent Portal (compact tables, multi-currency fare & tax escrow)
+- Counter Ticketing POS (keyboard-first, 1-swipe passport MRZ, two-tier validity, split-tender checkout, 80mm thermal tickets/receipts, DSR shift close)
+- Ferry Terminal / Autogate (high-contrast outdoor glare mode, scan verdicts, berth timelines, PIDS public TV displays)
+- Advance Booking & Travel Agent Portal (compact tables, multi-currency fare & tax escrow, prepaid deposit ledger, `ARET`/`ATRET`/`XCH` return matcher)
+- Ancillary Billing & Baggage (bunker flow-meter delivery form, `58mm`/`80mm` thermal baggage tags)
 - Online Reservation (B2C consumer web/mobile)
 
-## Registry Items (`registry.json` — 22 items)
+## Prerequisites
+Install `ferry-tokens` and `ferry-core` first when adding domain components or blocks to a standalone app.
+Registry builds automatically rewrite monorepo aliases (`@workspace/ui/components/*` → `@/components/ui/*`, `@ferry-ui/core/*` → `@/lib/ferry/*`) and flattened relative core imports (`../schemas` → `./schemas`, `../utils` → `./utils`).
+In monorepos where `components.json` lives inside `frontend/`, move `ferry-agent-rules` files to the repository root `.agents/rules/` after install.
+
+## Registry Items (`registry.json` — 31 items)
 ### Foundation
-- `ferry-tokens`: Semantic maritime CSS variables (`--status-*`, `--seat-*`, `--scan-*`, density modes, high-contrast outdoor mode, `@media print` 80mm thermal isolation)
-- `ferry-core`: TypeScript schemas (`Port`, `Voyage`, `Passenger`, `OccupancyMetrics`, `TravelClearanceState`, `CheckinRecord`, `AdvanceBookingSummary`, `FareBreakdown`, `BoardingPass`, `GateScanResult`, `TenantTerminal`, `TenantOperator`), `parseMrzTD3`, two-tier `checkPassportExpiry` (6m 11d strict / 7m 16d advisory), `formatMoney`, `formatPortTime`
-- `ferry-fixtures`: Realistic UN/LOCODE ports, sailings, occupancy metrics, check-in records, advance bookings, fares, valid/advisory/strict-floor/expired MRZ samples, boarding pass, gate scan scenarios, terminals, operators
+- `ferry-tokens`: Semantic maritime CSS variables (`--status-*`, `--seat-*`, `--scan-*`, density modes, high-contrast outdoor mode, `@media print` `58mm`/`80mm` thermal isolation)
+- `ferry-core`: TypeScript schemas (all domain, payment, receipt, DSR, deposit ledger, return match, berth, bunker, baggage, and PIDS types), `parseMrzTD3`, two-tier `checkPassportExpiry`, `buildQrMatrix`, `formatMoney`, `formatPortTime`, `formatPortDateTime`
+- `ferry-fixtures`: Realistic UN/LOCODE ports, sailings, occupancy metrics, check-in records, advance bookings, fares, MRZ samples, boarding pass, gate scans, tenders/receipt/DSR, deposit ledger, return candidates, berth stays, bunker draft, baggage tag, PIDS rows
 - `ferry-agent-rules`: Installable `FERRY_DESIGN.md` and `COMPONENT_GUIDE.md` rules (`registry:file`)
 
 ### Domain Components (`src/components/ferry/`)
@@ -26,15 +32,24 @@
 - `travel-clearance-panel`: Visa/VoA advisory acknowledgment and exemption override panel
 - `passenger-category-toggle`: Adult / Child / Infant segmented toggle
 - `fare-tax-breakdown`: `FareTaxBreakdown` for multi-currency fares, port taxes, insurance, and return tax escrow
-- `boarding-pass-80mm`: `BoardingPass80mm` monochrome-safe 80mm thermal receipt + print trigger
+- `boarding-pass-80mm`: `BoardingPass80mm` monochrome-safe 80mm thermal boarding pass + print trigger
+- `thermal-receipt-80mm`: `ThermalReceipt80mm` financial payment receipt with tender split, optional e-invoice QR, and `COPY`/`REPRINT`/`VOIDED` watermarks
+- `baggage-tag-label`: `BaggageTagLabel` monochrome-safe `58mm`/`80mm` luggage tag linked to `manifestEntryId` with excess fee box & tear-off stub
 - `gate-scan-hud`: `GateScanHud` high-contrast autogate verdict display with supervisory override confirmation (`data-agent-confirm`)
 - `sync-health-banner`: Overbooked / unsynced terminal alert banner with Resend All trigger
 
 ### Workflow Blocks (`src/blocks/`)
 - `checkin-desk`: Complete Counter POS check-in surface
 - `passenger-intake-panel`: Two-panel passenger intake with live Passport Profile & Travel Clearance
+- `payment-tender-panel`: Split-tender checkout (`cash` w/ change, `card`, `qr`, `agent_deposit`, `gateway`) + supervisor Void/Refund Dialog (`data-agent-confirm`)
+- `dsr-summary-grid`: Multi-currency DSR & Cashier Shift reconciliation KPI strip, cash variance, category matrix, and close-shift confirm dialog
 - `booking-workspace`: Full-viewport Advance Booking reservation workspace
+- `agent-deposit-ledger-card`: Travel agent prepaid balance header + low-balance alert + filterable append-only ledger table
+- `return-leg-matcher-dialog`: Controlled `ARET`/`ATRET`/`XCH` outward leg matcher dialog with eligibility & fare-delta preview
 - `print-manifest-dialog`: Scoped IMO FAL Form 2 manifest print modal
+- `berth-timeline-board`: CSS-grid 12h/24h turnaround Gantt with conflict detection & keyboard berth reassignment
+- `pids-display-board`: Full-screen 16:9 TV board (`departures`/`arrivals`/`combined`, live clock, pagination, ticker, dark/high-contrast kiosk themes)
+- `bunker-meter-form`: Marine fuel delivery metering form with live volume & tariff preview
 - `resource-data-table`: TanStack Table v8 master-data block (client & server-side) with row actions and Dialog/Sheet CRUD shell
 
 ### Layouts (`src/layouts/`)
@@ -45,9 +60,9 @@
 pnpm dlx shadcn@latest add anan474/ferry-ui/ferry-tokens
 pnpm dlx shadcn@latest add anan474/ferry-ui/ferry-core
 pnpm dlx shadcn@latest add anan474/ferry-ui/terminal-app-shell
-pnpm dlx shadcn@latest add anan474/ferry-ui/resource-data-table
-pnpm dlx shadcn@latest add anan474/ferry-ui/checkin-desk
-pnpm dlx shadcn@latest add anan474/ferry-ui/passenger-intake-panel
+pnpm dlx shadcn@latest add anan474/ferry-ui/payment-tender-panel
+pnpm dlx shadcn@latest add anan474/ferry-ui/thermal-receipt-80mm
+pnpm dlx shadcn@latest add anan474/ferry-ui/dsr-summary-grid
 pnpm dlx shadcn@latest add anan474/ferry-ui/ferry-agent-rules
 ```
 
@@ -67,11 +82,20 @@ pnpm dlx shadcn@latest add anan474/ferry-ui/ferry-agent-rules
 - `/r/passenger-category-toggle.json`
 - `/r/fare-tax-breakdown.json`
 - `/r/boarding-pass-80mm.json`
+- `/r/thermal-receipt-80mm.json`
+- `/r/baggage-tag-label.json`
 - `/r/gate-scan-hud.json`
 - `/r/sync-health-banner.json`
 - `/r/checkin-desk.json`
 - `/r/passenger-intake-panel.json`
+- `/r/payment-tender-panel.json`
+- `/r/dsr-summary-grid.json`
 - `/r/booking-workspace.json`
+- `/r/agent-deposit-ledger-card.json`
+- `/r/return-leg-matcher-dialog.json`
 - `/r/print-manifest-dialog.json`
+- `/r/berth-timeline-board.json`
+- `/r/pids-display-board.json`
+- `/r/bunker-meter-form.json`
 - `/r/resource-data-table.json`
 - `/r/terminal-app-shell.json`

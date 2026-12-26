@@ -54,6 +54,10 @@ export interface PassengerIntakePanelProps {
   advisoryAcknowledged?: boolean
   onAdvisoryAckChange?: (acknowledged: boolean) => void
   onRetrieveScan?: () => void
+  onLookupPassport?: (passportNo: string) => void
+  duplicateWarning?: string | null
+  overrideReason?: string
+  onOverrideReasonChange?: (reason: string) => void
   density?: FerryDensity
   className?: string
 }
@@ -74,6 +78,10 @@ export function PassengerIntakePanel({
   advisoryAcknowledged = false,
   onAdvisoryAckChange,
   onRetrieveScan,
+  onLookupPassport,
+  duplicateWarning = null,
+  overrideReason = "",
+  onOverrideReasonChange,
   density = "default",
   className,
 }: PassengerIntakePanelProps) {
@@ -234,14 +242,41 @@ export function PassengerIntakePanel({
                 <FieldLabel htmlFor={`${idPrefix}-passportNo`}>
                   Passport number
                 </FieldLabel>
-                <Input
-                  id={`${idPrefix}-passportNo`}
-                  value={value.passportNo}
-                  onChange={(e) =>
-                    updateField("passportNo", e.target.value.toUpperCase())
-                  }
-                  className="font-mono uppercase"
-                />
+                <div className="flex items-center gap-1.5">
+                  <Input
+                    id={`${idPrefix}-passportNo`}
+                    value={value.passportNo}
+                    onChange={(e) =>
+                      updateField("passportNo", e.target.value.toUpperCase())
+                    }
+                    className="font-mono uppercase"
+                  />
+                  {onLookupPassport ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={!value.passportNo.trim()}
+                      onClick={() => onLookupPassport(value.passportNo.trim())}
+                    >
+                      Lookup
+                    </Button>
+                  ) : null}
+                </div>
+                {duplicateWarning ? (
+                  <p role="alert" className="text-xs font-medium text-destructive">
+                    {duplicateWarning}
+                  </p>
+                ) : null}
+                {overrideGranted && onOverrideReasonChange ? (
+                  <Input
+                    aria-label="Manual override reason"
+                    placeholder="Audit reason for override..."
+                    value={overrideReason}
+                    onChange={(e) => onOverrideReasonChange(e.target.value)}
+                    className="text-xs"
+                  />
+                ) : null}
               </Field>
               <Field>
                 <FieldLabel htmlFor={`${idPrefix}-placeOfIssue`}>

@@ -295,3 +295,240 @@ export interface TenantOperator {
   code: string
   name: string
 }
+
+/* -------------------------------------------------------------------------- */
+/* Phase 2: Payments, Thermal Receipts, DSR & Cashier Shift                   */
+/* -------------------------------------------------------------------------- */
+
+export type PaymentTender =
+  | "cash"
+  | "card"
+  | "qr"
+  | "agent_deposit"
+  | "gateway"
+
+export interface TenderAllocation {
+  id: string
+  tender: PaymentTender
+  amount: Money
+  reference?: string
+  /** Cash handed over by passenger (for change calculation) */
+  cashReceived?: number
+  changeDue?: number
+}
+
+export interface VoidRefundRequest {
+  orderNo: string
+  action: "void" | "refund"
+  reason: string
+  supervisorCode?: string
+  approvedBy?: string
+  refundAmount?: Money
+}
+
+export interface ThermalReceipt {
+  receiptNo: string
+  orderNo: string
+  operatorName: string
+  operatorTaxId?: string
+  terminalName: string
+  cashierName?: string
+  /** ISO 8601 timestamp */
+  issuedAt: string
+  /** IANA timezone for port-local timestamp display */
+  timezone: string
+  lines: FareLineItem[]
+  subtotal: Money
+  taxTotal: Money
+  discountTotal?: Money
+  total: Money
+  tenders: TenderAllocation[]
+  changeDue?: Money
+  /** Optional fiscal e-invoice QR payload (e.g. LHDN MyInvois) */
+  eInvoiceQrPayload?: string
+  eInvoiceRef?: string
+  watermark?: "COPY" | "REPRINT" | "VOIDED"
+}
+
+export interface DsrCurrencySummary {
+  currency: CurrencyCode
+  gross: Money
+  tax: Money
+  refunds: Money
+  net: Money
+  paxCount: number
+  tenderTotals: Partial<Record<PaymentTender, Money>>
+}
+
+export interface DsrCategoryRow {
+  category: PassengerCategory
+  count: number
+  gross: Money
+  tax: Money
+  refunds: Money
+  net: Money
+}
+
+export interface CashierShiftSummary {
+  shiftId: string
+  cashierName: string
+  terminalCode: string
+  openedAt: string
+  closedAt?: string
+  timezone: string
+  status: "open" | "closed"
+  currencies: DsrCurrencySummary[]
+  expectedCash?: Money[]
+  countedCash?: Money[]
+  categoryRows: DsrCategoryRow[]
+}
+
+/* -------------------------------------------------------------------------- */
+/* Phase 3: Agent Deposit Ledger & Return Leg Matcher                         */
+/* -------------------------------------------------------------------------- */
+
+export type DepositLedgerEntryKind =
+  | "topup"
+  | "debit"
+  | "refund"
+  | "hold"
+  | "release"
+  | "adjustment"
+
+export interface AgentDepositAccount {
+  accountId: string
+  agentCode: string
+  agentName: string
+  currency: CurrencyCode
+  availableBalance: Money
+  heldBalance: Money
+  creditLimit: Money
+  lowBalanceThreshold: Money
+}
+
+export interface AgentDepositLedgerEntry {
+  id: string
+  timestamp: string
+  kind: DepositLedgerEntryKind
+  referenceNo: string
+  description: string
+  amount: Money
+  runningBalance: Money
+  createdBy: string
+}
+
+export type ReturnMatchMode = "ARET" | "ATRET" | "XCH"
+
+export type ReturnCandidateEligibility =
+  | "eligible"
+  | "wrong_route"
+  | "expired"
+  | "already_redeemed"
+  | "voided"
+
+export interface ReturnCandidateLeg {
+  ticketLegId: string
+  ticketNo: string
+  bookingRef: string
+  passengerName: string
+  passportNoMasked: string
+  originCode: string
+  destinationCode: string
+  departureDate: string
+  operatorName: string
+  eligibility: ReturnCandidateEligibility
+  reason?: string
+  escrowDestTax?: Money
+  fareDelta?: Money
+  currency: CurrencyCode
+}
+
+/* -------------------------------------------------------------------------- */
+/* Phase 4: Berth Timeline, Bunker Metering, Baggage Tags, PIDS Display       */
+/* -------------------------------------------------------------------------- */
+
+export interface BerthDefinition {
+  id: string
+  code: string
+  name: string
+  maxLengthMeters?: number
+}
+
+export type BerthStayStatus =
+  | "scheduled"
+  | "berthed"
+  | "delayed"
+  | "departed"
+  | "cancelled"
+
+export interface BerthStay {
+  id: string
+  berthId: string
+  voyageId: string
+  voyageNumber: string
+  vesselName: string
+  operatorName: string
+  /** ISO 8601 timestamp */
+  arrivalTime: string
+  /** ISO 8601 timestamp */
+  departureTime: string
+  status: BerthStayStatus
+  hasConflict?: boolean
+}
+
+export type BunkerFuelGrade = "MGO" | "HSD" | "VLSFO" | "LNG" | (string & {})
+
+export type BunkerUnit = "L" | "MT"
+
+export interface BunkerDeliveryDraft {
+  vesselName: string
+  voyageNumber?: string
+  supplierName: string
+  deliveryNoteNo: string
+  fuelGrade: BunkerFuelGrade
+  unit: BunkerUnit
+  meterStart: number
+  meterEnd: number
+  density?: number
+  temperatureC?: number
+  unitRate: Money
+  witnessName?: string
+  notes?: string
+}
+
+export interface BaggageTag {
+  tagNo: string
+  manifestEntryId: string
+  pieceIndex: number
+  pieceTotal: number
+  weightKg: number
+  excessFee?: Money
+  passengerName: string
+  documentNumberMasked: string
+  voyageNumber: string
+  originCode: string
+  destinationCode: string
+  departureDate: string
+  qrPayload: string
+  cabinClass?: string
+}
+
+export type PidsBoardMode = "departures" | "arrivals" | "combined"
+
+export interface PidsRow {
+  id: string
+  direction: "departure" | "arrival"
+  /** ISO 8601 timestamp */
+  scheduledTime: string
+  /** ISO 8601 timestamp */
+  estimatedTime?: string
+  voyageNumber: string
+  operatorName: string
+  vesselName: string
+  /** Origin UN/LOCODE (for arrivals) or Destination UN/LOCODE (for departures) */
+  portCode: string
+  portName: string
+  gateOrBerth?: string
+  status: VoyageStatus
+  delayMinutes?: number
+}

@@ -10,7 +10,7 @@
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "registry:validate": "pnpm dlx shadcn@latest registry validate",
-    "registry:build": "pnpm dlx shadcn@latest build -o apps/web/public/r"
+    "registry:build": "pnpm dlx shadcn@latest build -o apps/web/public/r && node scripts/postbuild-registry.mjs"
   },
   "devDependencies": {
     "prettier": "^3.10.3",
